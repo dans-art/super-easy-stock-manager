@@ -1,0 +1,22 @@
+{
+  "name": "super-easy-stock-manager",
+  "version": "1.5.0",
+  "description": "Stock Management with ease! Build tools for the styles and scripts of the WordPress plugin.",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "author": "Dan's Art",
+  "scripts": {
+    "build": "node build.js",
+    "build:once": "node build.js --once",
+    "dist": "git archive --format=zip --prefix=super-easy-stock-manager/ --output=../super-easy-stock-manager.zip HEAD"
+  },
+  "browserslist": [
+    "defaults"
+  ],
+  "devDependencies": {
+    "autoprefixer": "^10.4.20",
+    "esbuild": "^0.28.2",
+    "esbuild-sass-plugin": "^3.7.0",
+    "postcss": "^8.4.49"
+  }
+}

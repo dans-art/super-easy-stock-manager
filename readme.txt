@@ -1,18 +1,13 @@
 === Super Easy Stock Manager ===
 Contributors: dansart
-Contributors URL: <http://dev.dans-art.ch>
 Donate link: https://paypal.me/dansart13
-Tags: woocommerce, stock, management, manager, price, quantity, info
-Requires at least: 5.5.3
-Tested up to: 6.1.1
+Tags: woocommerce, stock, management, price, quantity
+Requires at least: 5.4.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.1
-
-Requires Plugins: woocommerce
-WC requires at least: 4.7.0
-WC tested up to: 10.4.3
+Stable tag: 1.5
 License: GPLv3 or later
-License URI: http://www.gnu.org/licenses/gpl-2.0.html
+License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
 This plugin makes managing your products as easy as possible.
 
@@ -57,6 +52,31 @@ How do I generate barcodes?
 
 
 == Changelog ==
+= [1.5] 2026-12-01 =
+- Added: Switch in the amount tab to either add / remove the quantity (like before 1.4) or set the stock to it
+- Added: The result shows how the stock was changed
+- Added: Declared compatibility with the High-Performance Order Storage (HPOS) of WooCommerce
+- Tested up to WP 7.1 and WooCommerce 11.3.1
+- Security: Added a nonce check to the Ajax requests
+- Fixed: Escaping, sanitizing and translation issues reported by Plugin Check
+- Fixed: Price changes did not update the active price (_price) and the price lookup table of WooCommerce
+- Fixed: Invalid prices were not reported as an error
+- Fixed: A sale price higher than the current regular price was accepted
+- Fixed: SKUs containing &, " or ' were not found
+- Fixed: Only the first attribute of a variation was shown on its own line
+- Fixed: The short description could be cut in the middle of a word or HTML tag
+- Fixed: A stock of 0 was shown as "-"
+- The minified stylesheet is loaded, unless WP_DEBUG is on
+- Fixed: The stock could not be set to 0
+- Fixed: Negative stock amounts were saved as positive amounts, decimal amounts were shown rounded
+- Fixed: Numbers with a comma as decimal separator were rejected or rounded
+- Fixed: The SKU lookup for the lookup table notice did not work with SKUs containing letters
+- Fixed: Updated templates and scripts could be loaded from the browser cache after an update
+- Scripts and styles are loaded only on pages with the [sesm] shortcode
+- Replaced the Font Awesome icons (loaded from a CDN) with the Dashicons of WordPress
+- License changed to GPLv3 or later
+- The minus button does not go below 0 anymore
+
 = [1.4.1] 2026-01-20 =
 - Fixed: Style was not correctly enqueued
 - Tested up to WP 6.9

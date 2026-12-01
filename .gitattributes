@@ -1,2 +1,9 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Not part of the release zip (npm run dist). WordPress.org doesn't allow hidden files.
+.gitignore export-ignore
+.gitattributes export-ignore
+package.json export-ignore
+package-lock.json export-ignore
+build.js export-ignore

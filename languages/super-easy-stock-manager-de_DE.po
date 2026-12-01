@@ -147,9 +147,19 @@ msgstr ""
 "Die Anzahl enthält ungültige Zeichen. Es sind nur die Zahlen von 0-9, Komma "
 "(,) und Punkt (.) erlaubt."
 
-#: include/classes/sesm-ajax.php:137
-msgid "The stock has set to %d"
-msgstr "Die Anzahl wurde auf %d gesetzt"
+#: include/classes/sesm-ajax.php
+msgid "The stock has been set to %s"
+msgstr "Die Anzahl wurde auf %s gesetzt"
+
+#: include/classes/sesm-ajax.php
+msgid "The stock can't be negative"
+msgstr "Die Anzahl kann nicht negativ sein"
+
+#: include/classes/sesm.php
+msgid "The security check failed. Please reload the page and try again."
+msgstr ""
+"Die Sicherheitsprüfung ist fehlgeschlagen. Bitte lade die Seite neu und "
+"versuche es nochmals."
 
 #: include/classes/sesm-ajax.php:363
 msgid "Variation of Product"
@@ -198,3 +208,38 @@ msgid ""
 msgstr ""
 "Du kannst die Werte dieses Produktes nicht verändern, da es Varianten hat. "
 "Bitte ändere die Werte der Varianten selbst."
+
+#: templates/frontend.php
+msgid "Stock mode"
+msgstr "Modus für die Anzahl"
+
+#: templates/frontend.php
+msgid "Add / remove"
+msgstr "Hinzufügen / entfernen"
+
+#: templates/frontend.php
+msgid "New amount"
+msgstr "Neue Anzahl"
+
+#: templates/frontend.php
+msgid "Enter the new stock amount"
+msgstr "Neue Anzahl eingeben"
+
+#: include/classes/sesm-ajax.php
+msgid "The quantity to add or remove can't be 0"
+msgstr "Die Menge zum Hinzufügen oder Entfernen darf nicht 0 sein"
+
+#: include/classes/sesm-ajax.php
+#, php-format
+msgid "The stock has been increased by %1$s to %2$s"
+msgstr "Die Anzahl wurde um %1$s auf %2$s erhöht"
+
+#: include/classes/sesm-ajax.php
+#, php-format
+msgid "The stock has been decreased by %1$s to %2$s"
+msgstr "Die Anzahl wurde um %1$s auf %2$s verringert"
+
+#: plugins/da-template-handler.php
+#, php-format
+msgid "Template \"%s\" not found!"
+msgstr "Template „%s“ nicht gefunden!"

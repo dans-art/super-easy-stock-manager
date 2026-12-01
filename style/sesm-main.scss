@@ -4,7 +4,8 @@
 
 */
 
-body {
+body
+{
 
     --sesm-button-color: rgb(255, 182, 0);
     --sesm-button-text-color: rgb(0, 0, 0);
@@ -18,44 +19,53 @@ body {
     --sesm-white: white;
 }
 
-* {}
+*
+{}
 
-@keyframes bounce {
-    0% {
+@keyframes bounce
+{
+    0%
+    {
         width: 0%;
         left: 0;
     }
 
-    25% {
+    25%
+    {
         width: 100%;
         left: 0;
     }
 
-    50% {
+    50%
+    {
         width: 0%;
         left: 100%;
     }
 
-    75% {
+    75%
+    {
         width: 100%;
         left: 0%;
     }
 
-    100% {
+    100%
+    {
         width: 0%;
         left: 0%;
     }
 }
 
 
-body main #sesm_container {
+body main #sesm_container
+{
     padding: 1em;
     font-size: 16px;
     color: var(--sesm-button-text-color);
     position: relative;
     margin-bottom: calc(var(--sesm-scan-container-height) + 2rem);
 
-    #selection-indicator {
+    #selection-indicator
+    {
         display: block;
         width: 4px;
         height: 1.55em;
@@ -66,7 +76,8 @@ body main #sesm_container {
         position: relative;
     }
 
-    #mobile-scan-container {
+    #mobile-scan-container
+    {
         width: 100%;
         height: var(--sesm-scan-container-height);
         position: fixed;
@@ -78,13 +89,16 @@ body main #sesm_container {
         background-color: var(--sesm-button-color);
         display: none;
 
-        #scan-button {}
+        #scan-button
+        {}
 
-        #scan-button-active {
+        #scan-button-active
+        {
             display: none;
         }
 
-        .scan-button-style {
+        .scan-button-style
+        {
             display: flex;
             justify-content: center;
             align-items: center;
@@ -99,7 +113,8 @@ body main #sesm_container {
             border-radius: 1em;
         }
 
-        #scanner-container {
+        #scanner-container
+        {
             position: absolute !important;
             left: 0;
             display: block;
@@ -111,19 +126,22 @@ body main #sesm_container {
             border: none !important;
 
             /* Style of the camera interface*/
-            #scanner-container__dashboard_section_csr {
+            #scanner-container__dashboard_section_csr
+            {
                 height: 2.5em;
                 color: transparent;
                 /* Workaround to hide the camera count*/
 
             }
 
-            #html5-qrcode-anchor-scan-type-change {
+            #html5-qrcode-anchor-scan-type-change
+            {
                 display: none !important;
             }
 
             #html5-qrcode-button-camera-start,
-            #html5-qrcode-button-camera-stop {
+            #html5-qrcode-button-camera-stop
+            {
                 position: absolute;
                 right: 4%;
                 width: 45%;
@@ -135,7 +153,8 @@ body main #sesm_container {
                 font-size: 1.2em;
             }
 
-            #html5-qrcode-select-camera {
+            #html5-qrcode-select-camera
+            {
                 position: absolute;
                 left: 4%;
                 width: 45%;
@@ -147,7 +166,8 @@ body main #sesm_container {
                 font-size: 1.2em;
                 padding-left: 1em;
 
-                &:disabled {
+                &:disabled
+                {
                     color: var(--sesm-button-text-color-disabled);
                     border: solid 1px var(--sesm-button-text-color-disabled);
                 }
@@ -158,14 +178,16 @@ body main #sesm_container {
     }
 }
 
-#sesm_buttons {
+#sesm_buttons
+{
     display: grid;
     grid-template-columns: auto auto auto;
     column-gap: 3em;
     justify-content: center;
     padding-bottom: 0;
 
-    &>button {
+    &>button
+    {
         font-size: 2em;
         width: 3em;
         height: 3em;
@@ -178,17 +200,21 @@ body main #sesm_container {
     }
 }
 
-#sesm_input {
+#sesm_input
+{
 
-    .sesm_options {
+    .sesm_options
+    {
         width: 80%;
         margin: 0 auto;
 
-        &>div {
+        &>div
+        {
             margin-bottom: 1em;
         }
 
-        .input-error-field {
+        .input-error-field
+        {
             position: absolute;
             width: 100%;
             bottom: 4em;
@@ -198,7 +224,8 @@ body main #sesm_container {
             font-size: 1em;
             color: black;
 
-            .error-message {
+            .error-message
+            {
                 background-color: var(--sesm-white);
                 border: 2px solid var(--sesm-error-color);
                 padding: 1em;
@@ -208,7 +235,8 @@ body main #sesm_container {
             }
 
 
-            &::after {
+            &::after
+            {
                 content: "";
                 background-color: var(--sesm-error-color);
                 rotate: 45deg;
@@ -224,7 +252,8 @@ body main #sesm_container {
     }
 
 
-    .price_flex_group>div {
+    .price_flex_group>div
+    {
         display: flex;
         flex-direction: column;
         text-align: center;
@@ -233,14 +262,16 @@ body main #sesm_container {
     }
 
 
-    .price_flex_group {
+    .price_flex_group
+    {
         display: flex;
         gap: 1em;
         justify-content: space-between;
         position: relative;
     }
 
-    input {
+    input
+    {
         width: 99%;
         height: 2.5em;
         border-radius: var(--sesm-border-radius);
@@ -249,7 +280,8 @@ body main #sesm_container {
         border: 1px solid var(--sesm-button-border);
         box-shadow: inset 1px 2px 7px rgba(0, 0, 0, 0.167);
 
-        &:focus-visible {
+        &:focus-visible
+        {
             outline-color: var(--sesm-button-color);
             outline-style: solid;
             outline-width: 0.2em;
@@ -257,12 +289,14 @@ body main #sesm_container {
         }
     }
 
-    #sesm_sku_input {
+    #sesm_sku_input
+    {
         margin-bottom: 1em;
         width: 100%;
     }
 
-    #sesm_sku_input_loader.active {
+    #sesm_sku_input_loader.active
+    {
         display: block;
         background-color: var(--sesm-button-color);
         height: 0.5em;
@@ -275,13 +309,15 @@ body main #sesm_container {
     }
 
 
-    .quant_flex_group {
+    .quant_flex_group
+    {
         display: flex;
         justify-content: space-between;
         gap: 0.5em;
         position: relative;
 
-        .options_button {
+        .options_button
+        {
             font-size: 1em;
             min-width: 3em;
             min-height: 3em;
@@ -293,7 +329,8 @@ body main #sesm_container {
         }
     }
 
-    .sesm_label.add_quantities {
+    .sesm_label.add_quantities
+    {
         display: block;
         width: 100%;
         text-align: center;
@@ -301,55 +338,66 @@ body main #sesm_container {
 
 }
 
-#sesm_history {
+#sesm_history
+{
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
     gap: 1em;
 
-    dl {
+    dl
+    {
         margin: 0;
         display: flex;
         flex-direction: column;
     }
 
-    dt {
+    dt
+    {
         font-weight: bold;
     }
 
-    & .content>dl:first-child() {
+    & .content>dl:first-child
+    {
         margin-bottom: 0;
     }
 
-    & .content>dl:last-child() {
+    & .content>dl:last-child
+    {
         margin-top: 0;
     }
 
-    dd {
+    dd
+    {
         margin: 0;
     }
 
-    .meta-block>* {
+    .meta-block>*
+    {
         margin-bottom: 0.25em;
     }
 
 
-    .content .two-column-grid {
+    .content .two-column-grid
+    {
         display: grid;
         grid-template-columns: 1fr 1fr;
 
-        & dl:last-child {
+        & dl:last-child
+        {
             text-align: right;
         }
     }
 
-    .content {
+    .content
+    {
 
         min-height: 19em;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
 
-        h2 {
+        h2
+        {
             font-size: 1.5em;
             min-height: 3em;
             font-weight: bold;
@@ -359,7 +407,8 @@ body main #sesm_container {
             word-break: break-word;
         }
 
-        h3 {
+        h3
+        {
             margin-top: 0.2em;
             margin-bottom: 0.1em;
             font-size: 1em;
@@ -368,24 +417,28 @@ body main #sesm_container {
             word-break: break-word;
         }
 
-        h4 {
+        h4
+        {
             font-size: 1.1em;
             color: var(--sesm-button-text-color);
             word-break: break-word;
         }
 
-        h4.attr {
+        h4.attr
+        {
             font-size: 1em;
             font-weight: normal;
             margin: 0;
         }
 
-        h4.description {
+        h4.description
+        {
             margin: 0;
         }
     }
 
-    article {
+    article
+    {
         padding: 0 1.3em 1.3em 1.3em;
         max-width: 100%;
         position: relative;
@@ -393,12 +446,14 @@ body main #sesm_container {
         border-radius: var(--sesm-border-radius);
         background-color: var(--sesm-background);
 
-        &.item {
+        &.item
+        {
 
             opacity: 0;
             height: 0%;
 
-            .image-con {
+            .image-con
+            {
                 height: 5em;
                 border-radius: var(--sesm-border-radius);
                 overflow: hidden;
@@ -407,21 +462,24 @@ body main #sesm_container {
                 justify-content: center;
                 margin-top: 1.3em;
 
-                img {
+                img
+                {
                     height: 100%;
                     width: auto;
                     border-radius: var(--sesm-border-radius);
                 }
             }
 
-            .strikethrough {
+            .strikethrough
+            {
                 text-decoration: line-through;
                 padding-right: 0.5em;
             }
 
         }
 
-        &.item.update .text-con {
+        &.item.update .text-con
+        {
             display: flex;
             align-items: center;
             justify-content: center;
@@ -432,43 +490,52 @@ body main #sesm_container {
             border: 1px solid var(--sesm-button-border);
             height: 5em;
             margin-top: 1.3em;
-            padding: 0 20%;
+            padding: 0 5px;
+            line-height: 1.5rem;
         }
 
-        &.item.update.price .big-text {
+        &.item.update.price .big-text
+        {
             font-size: 1.5em;
             display: flex;
             flex-direction: column;
             font-weight: bold;
         }
 
-        &.item.update.price .info-text {
+        &.item.update.price .info-text
+        {
             font-size: 0.7em;
             font-weight: normal;
         }
 
-        &.item.update.stock .big-text {
+        &.item.update.stock .big-text
+        {
             font-size: 1.5em;
         }
 
         &.item.update.price .big-text .content-long,
-        &.item.update.stock .big-text .content-long {
+        &.item.update.stock .big-text .content-long
+        {
             font-size: 0.8em;
         }
 
         &.item.update.price .big-text .single,
-        &.item.update.stock .big-text .single {
+        &.item.update.stock .big-text .single
+        {
             display: flex;
             flex-direction: column;
             font-size: 1.2em;
 
-            & .strikethrough {
+            & .strikethrough
+            {
                 padding-right: 0;
             }
         }
 
-        &.item.error {
-            .text-con {
+        &.item.error
+        {
+            .text-con
+            {
                 width: 90%;
                 border-radius: var(--sesm-border-radius);
                 border: 1px solid var(--sesm-button-border);
@@ -482,21 +549,28 @@ body main #sesm_container {
                 margin-top: 1em;
             }
 
-            .title {
+            .title
+            {
                 font-size: 2em;
             }
         }
 
-        .children-block{
-            summary{
+        .children-block
+        {
+            summary
+            {
                 font-weight: bold;
                 font-size: 1rem;
                 cursor: pointer;
             }
-            ul{
+
+            ul
+            {
                 list-style-type: disc;
             }
-            li{
+
+            li
+            {
                 display: flex;
                 justify-content: space-between;
                 margin-bottom: 0.5em;
@@ -507,14 +581,16 @@ body main #sesm_container {
 
     }
 
-    article:not(.error) {
-        .icon i:hover::before {
-            content: "\f044";
-            font-weight: 700;
+    article:not(.error)
+    {
+        .icon i:hover::before
+        {
+            content: "\f464"; // dashicons-edit
         }
     }
 
-    .icon {
+    .icon
+    {
         display: flex;
         justify-content: center;
         align-items: center;
@@ -530,7 +606,8 @@ body main #sesm_container {
         height: 1.5em;
         width: 1.5em;
 
-        i {
+        i
+        {
             font-size: 1em;
             color: var(--sesm-button-text-color);
         }
@@ -541,33 +618,41 @@ body main #sesm_container {
 
 }
 
-@media screen and (max-width: 500px) {
-    #sesm_history {
+@media screen and (max-width: 500px)
+{
+    #sesm_history
+    {
         display: grid;
         grid-template-columns: 1fr;
     }
 
-    #sesm_buttons {
+    #sesm_buttons
+    {
         gap: 1.5em;
     }
 
-    #sesm_buttons>button {
+    #sesm_buttons>button
+    {
         width: 2em;
         height: 2em;
         font-size: 2em;
         border-width: 1px;
     }
 
-    #sesm_input input {
+    #sesm_input input
+    {
         height: 2em;
     }
 
-    #sesm_input .sesm_options {
+    #sesm_input .sesm_options
+    {
         width: 100%;
 
-        .quant_flex_group {
+        .quant_flex_group
+        {
 
-            .options_button {
+            .options_button
+            {
                 min-width: 2.5em;
                 min-height: 2.5em;
 
@@ -575,15 +660,74 @@ body main #sesm_container {
         }
     }
 
-    #sesm_container #selection-indicator {
+    #sesm_container #selection-indicator
+    {
         height: 1em;
     }
 
 }
 
-@media screen and (min-width: 501px) and (max-width: 850px) {
-    #sesm_history {
+@media screen and (min-width: 501px) and (max-width: 850px)
+{
+    #sesm_history
+    {
         display: grid;
         grid-template-columns: 1fr 1fr;
+    }
+}
+
+#sesm_container .dashicons
+{
+    width: 1em;
+    height: 1em;
+    font-size: 1em;
+    line-height: 1;
+}
+
+// Switch between adding / removing and setting the stock
+#sesm_container .stock_mode_group
+{
+    gap: 0;
+
+    label
+    {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+        padding: 0.5em;
+        border: 2px solid var(--sesm-button-color);
+        cursor: pointer;
+
+        &:first-child
+        {
+            border-radius: var(--sesm-border-radius);
+        }
+
+        &:last-child
+        {
+            border-radius: var(--sesm-border-radius);
+        }
+
+        &:has(input:checked)
+        {
+            background-color: var(--sesm-button-color);
+        }
+
+        &:has(input:focus-visible)
+        {
+            outline: 2px solid var(--sesm-button-border);
+            outline-offset: 2px;
+        }
+    }
+
+    input[type="radio"]
+    {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+        margin: 0;
     }
 }

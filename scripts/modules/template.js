@@ -33,7 +33,7 @@ class SesmTemplate {
       });
       this.loaded_templates[templateId] = loadedContent;
     } catch (error) {
-      console.error('failed to load template: ' + window.sesm_plugin_root + path + fileName);
+      console.error('failed to load template: ' + window.sesmData.pluginRoot + path + fileName);
       console.error(error);
     }
     return false;
@@ -52,7 +52,7 @@ class SesmTemplate {
       return this.loaded_templates[templateId];
     }
     const response = await jQuery.get(
-        window.sesm_plugin_root + subfolder + file + '?v='+sesmScripts.version,
+        window.sesmData.pluginRoot + subfolder + file + '?v=' + sesmScripts.version,
         function(data, textStatus, jqxhr) {
           return data;
         },

@@ -9,7 +9,7 @@ class SesmMain {
   sesm_do = '';
   field_names = {};
   scanner = {};
-  version = '1.3.6';
+  version = window.sesmData.version; // Plugin version, used to bust the cache of the templates
 
   /**
    * Imports the modules once the document is ready
@@ -22,10 +22,10 @@ class SesmMain {
         return false;
       }
       // Import the ajax and template handler
-      await import('./modules/ajax.js').then((module) => {
+      await import('./modules/ajax.js?v=' + sesmScripts.version).then((module) => {
         sesmScripts.ajax = new module.SesmAjax;
       });
-      await import('./modules/template.js').then((module) => {
+      await import('./modules/template.js?v=' + sesmScripts.version).then((module) => {
         sesmScripts.template = new module.SesmTemplate;
       });
 
@@ -37,12 +37,13 @@ class SesmMain {
 
       // Add event listeners
       sesmScripts.add_event_listener();
+      sesmScripts.restore_stock_mode();
       sesmScripts.activate_sesm();
 
 
       if (!sesmScripts.is_mobile()) {
         // Re-focus to the input field every 2 seconds
-        let autofocus = setInterval(function () {
+        setInterval(function () {
           if (
             document.activeElement.id !== 'sesm_quant' &&
             document.activeElement.id !== 'sesm_price_reg' &&
@@ -159,6 +160,10 @@ class SesmMain {
         sesmScripts.changeQuantity(false);
       });
 
+    jQuery('input[name="sesm_stock_mode"]').on('change', () => {
+      sesmScripts.apply_stock_mode(true);
+    });
+
     /**
        * On value change, validate the input
        */
@@ -193,7 +198,9 @@ class SesmMain {
   async fire_ajax() {
     const ajaxResult = await sesmScripts.ajax.do_ajax();
     if (!sesmScripts.empty(ajaxResult)) {
-      sesmScripts.addToHistory(jQuery.parseJSON(ajaxResult));
+      // The server sends JSON, which jQuery parses already. Older versions sent it as text.
+      const data = (typeof ajaxResult === 'string') ? jQuery.parseJSON(ajaxResult) : ajaxResult;
+      sesmScripts.addToHistory(data);
     } else {
       console.log('Failed to add to history: ' + ajaxResult);
     }
@@ -325,7 +332,7 @@ class SesmMain {
   }
 
   /**
-     * Gets the fontawesome class name by template name
+     * Gets the Dashicons class name by template name
      *
      * @param {string} template The template. Can be get, error, updateStock or updatePrice
      */
@@ -333,13 +340,13 @@ class SesmMain {
     let classname = '';
     switch (template) {
       case 'get':
-        classname = 'fas fa-question';
+        classname = 'dashicons dashicons-editor-help';
         break;
       case 'updateStock':
-        classname = 'fas fa-box-open';
+        classname = 'dashicons dashicons-archive';
         break;
       case 'updatePrice':
-        classname = 'far fa-money-bill-alt';
+        classname = 'dashicons dashicons-tag';
         break;
       default:
         break;
@@ -357,7 +364,7 @@ class SesmMain {
     if (this.empty(jsonData.attributes)) {
       return '';
     }
-    return jsonData.attributes.replace(', ', '<br/>');
+    return jsonData.attributes.replaceAll(', ', '<br/>');
   }
 
   /**
@@ -373,9 +380,9 @@ class SesmMain {
         const number = parseInt(value);
         return number < 1 ? '<span class=\'red\'>' + number + '</span>' : value;
       case 'regular_price':
-        return (!jsonData.sale_price) ? value + ' ' + jsonData.currency : '<span class="strikethrough">' + value + ' ' + jsonData.currency + '</span>';
+        return (!jsonData.sale_price) ? value + '&nbsp;' + jsonData.currency : '<span class="strikethrough">' + value + '&nbsp;' + jsonData.currency + '</span>';
       case 'sale_price':
-        return (!jsonData.sale_price) ? '' : value + ' ' + jsonData.currency;
+        return (!jsonData.sale_price) ? '' : value + '&nbsp;' + jsonData.currency;
       case 'manage_stock':
         return (value !== false) ? '' : __('Stock management got activated', 'super-easy-stock-manager');
 
@@ -422,12 +429,12 @@ class SesmMain {
     const isSingleSaleClass = (jsonData.to_regular === 0) ? 'single' : '';
     if (fieldName === 'to_regular') {
       return '<div class="' + classLongContent + ' ' +
-        isSingleRegularClass + '"><span class="from_price strikethrough">' + fromPrice + ' ' +
-        jsonData.currency + '</span><span class="to_price">' + toPrice + ' ' + jsonData.currency + '</span></div>';
+        isSingleRegularClass + '"><span class="from_price strikethrough">' + fromPrice + '&nbsp;' +
+        jsonData.currency + '</span><span class="to_price">' + toPrice + '&nbsp;' + jsonData.currency + '</span></div>';
     } else {
       return '<div class="' + classLongContent + ' ' +
-        isSingleSaleClass + '"><span class="from_price strikethrough">' + fromPrice + ' ' +
-        jsonData.currency + '</span><span class="to_price">' + toPrice + ' ' + jsonData.currency + '</span></div>';
+        isSingleSaleClass + '"><span class="from_price strikethrough">' + fromPrice + '&nbsp;' +
+        jsonData.currency + '</span><span class="to_price">' + toPrice + '&nbsp;' + jsonData.currency + '</span></div>';
     }
   }
 
@@ -456,14 +463,54 @@ class SesmMain {
   changeQuantity(add) {
     const quant = (!this.empty(jQuery('#sesm_quant').val())) ? parseInt(jQuery('#sesm_quant').val()) : 0;
     let newQuant = 0;
-    if (add === true) {
-      newQuant = ((quant + 1) == 0) ? 1 : quant + 1;
+    if (sesmScripts.get_stock_mode() === 'set') {
+      // The field holds the new stock amount, so it can't go below 0
+      newQuant = (add === true) ? quant + 1 : Math.max(quant - 1, 0);
     } else {
-      newQuant = ((quant - 1) == 0) ? -1 : quant - 1;
+      // The field holds the amount to add or remove, 0 would change nothing
+      newQuant = (add === true) ? quant + 1 : quant - 1;
+      if (newQuant === 0) {
+        newQuant = (add === true) ? 1 : -1;
+      }
     }
     newQuant = (!Number.isInteger(newQuant)) ? 0 : newQuant;
     jQuery('#sesm_quant').val(newQuant);
     jQuery('#sesm_sku_input').focus();
+  }
+
+  /**
+   * Returns the selected stock mode
+   * @return {string} "add" to add or remove the quantity, "set" to set the stock to it
+   */
+  get_stock_mode() {
+    return (jQuery('input[name="sesm_stock_mode"]:checked').val() === 'set') ? 'set' : 'add';
+  }
+
+  /**
+   * Selects the stock mode used last time
+   */
+  restore_stock_mode() {
+    const savedMode = window.localStorage.getItem('sesm_stock_mode');
+    if (savedMode === 'set') {
+      jQuery('input[name="sesm_stock_mode"][value="set"]').prop('checked', true);
+    }
+    sesmScripts.apply_stock_mode(false);
+  }
+
+  /**
+   * Updates the quantity field to the selected stock mode
+   * @param {bool} save If the mode should be remembered for the next visit
+   */
+  apply_stock_mode(save) {
+    const mode = sesmScripts.get_stock_mode();
+    const field = jQuery('#sesm_quant');
+    if (save) {
+      window.localStorage.setItem('sesm_stock_mode', mode);
+    }
+    field.attr('placeholder', field.data('placeholder-' + mode));
+    // Start with 1 to add or remove single items. Start empty to set the stock, so a scan can't set it to 1 by mistake
+    field.val((mode === 'add') ? '1' : '');
+    sesmScripts.remove_input_errors('#input-error-sesm_quant');
   }
 
   /**
@@ -478,7 +525,8 @@ class SesmMain {
     const allowEmpty = true;
     switch (type) {
       case 'sesm_quant':
-        regex = /^[0-9\.,]{1,}$/g;
+        // Only the add / remove mode allows negative amounts
+        regex = (sesmScripts.get_stock_mode() === 'add') ? /^-?[0-9\.,]{1,}$/g : /^[0-9\.,]{1,}$/g;
         break;
       case 'sesm_price_reg':
       case 'sesm_price_sale':
@@ -556,7 +604,7 @@ class SesmMain {
     return false;
   }
 }
-const { __, _x, _n, _nx } = wp.i18n; // Map the functions to the wp translation script
+const { __ } = wp.i18n; // Map the function to the wp translation script
 
 const sesmScripts = new SesmMain;
 sesmScripts.construct();

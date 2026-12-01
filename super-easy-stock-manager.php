@@ -3,27 +3,20 @@
 /**
  * Plugin Name: Super Easy Stock Manager
  * Description: Stock Management with ease!
- * Version: 1.4.1
- * Stable tag: 1.4.1
+ * Version: 1.5
  * Author: Dan's Art
  * Author URI: http://dev.dans-art.ch
- * Donate link: https://paypal.me/dansart13
- * 
- * Contributors: dansart
- * Contributors URL: http://dev.dans-art.ch
- * Tags: woocommerce, stock, management, tools, helper
- * 
+ *
  * Requires PHP: 7.4
- * 
  * Requires at least: 5.4.0
- * Tested up to: 6.9
  * WC requires at least: 4.7.0
- * WC tested up to: 10.4.3
+ * WC tested up to: 11.3.1
  * Requires Plugins: woocommerce
  *
  * Text Domain: super-easy-stock-manager
  * Domain Path: /languages
- * License: GPLv2 or later
+ * License: GPLv3 or later
+ * License URI: https://www.gnu.org/licenses/gpl-3.0.html
  *
  * @todo: Add read only function for visitors?
  * @todo: Add options menu in backend -> About the plugin, how to setup and Donation
@@ -48,4 +41,14 @@ define('SESM_MAIN_URL', plugin_dir_url(__FILE__));
 
 add_action('init', function () {
     $sesm = new Super_Easy_Stock_Manager();
+});
+
+/**
+ * Declares the compatibility with the High-Performance Order Storage (HPOS) of WooCommerce.
+ * The plugin only works with products, it doesn't read or write orders.
+ */
+add_action('before_woocommerce_init', function () {
+    if (class_exists(\Automattic\WooCommerce\Utilities\FeaturesUtil::class)) {
+        \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility('custom_order_tables', __FILE__, true);
+    }
 });

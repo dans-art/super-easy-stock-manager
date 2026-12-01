@@ -10,6 +10,35 @@
 class Super_Easy_Stock_Manager_Ajax
 {
     /**
+     * The sanitized input of the Ajax request. Set by Super_Easy_Stock_Manager::sesmAjax() after the nonce check.
+     *
+     * @var array
+     */
+    protected $request = [];
+
+    /**
+     * Sets the sanitized input of the Ajax request
+     *
+     * @param array $request Input by field name
+     * @return void
+     */
+    public function set_request(array $request)
+    {
+        $this->request = $request;
+    }
+
+    /**
+     * Returns a value of the sanitized input
+     *
+     * @param string $key Field name
+     * @return string Empty string if not set
+     */
+    public function get_request_value($key)
+    {
+        return isset($this->request[$key]) ? trim((string) $this->request[$key]) : '';
+    }
+
+    /**
      * Reads out a Product from the Database
      *
      * @param string $sku - Sku of product
@@ -19,7 +48,7 @@ class Super_Easy_Stock_Manager_Ajax
     public function getProduct($sku)
     {
         $product = $this->loadProduct($sku);
-        $result = array('template' => 'get', 'sku' => $sku);
+        $result = array('template' => 'get', 'sku' => esc_html($sku));
         if (is_object($product)) {
             $product_infos = $this->get_product_infos($product);
             $return_data = array_merge($result, $product_infos);
@@ -40,17 +69,20 @@ class Super_Easy_Stock_Manager_Ajax
             $product_parent_id = ($product->get_parent_id()) ?: $product->get_id();
             $type = $product->get_type();
             $result['post_type'] = $this->getProductType($type);
-            $result['title'] = $product->get_name();
-            $result['stock_quantity'] = $product->get_stock_quantity() ?: "-";
+            $stock_quantity = $product->get_stock_quantity();
+            $result['title'] = esc_html($product->get_name());
+            $result['stock_quantity'] = ($stock_quantity === null) ? '-' : wc_format_decimal($stock_quantity, false, true);
             $result['price'] = $product->get_price() ?: "-";
             $result['currency'] = get_woocommerce_currency();
             $result['regular_price'] = $product->get_regular_price() ?: "-";
             $result['sale_price'] = $product->get_sale_price() ?: false;
-            $result['description'] = substr($product->get_short_description(), 0, 250);
+            $plain_description = wp_strip_all_tags($product->get_short_description());
+            $trimmed_description = wp_trim_words($plain_description, 40);
+            $result['description'] = esc_html($trimmed_description);
             $result['image'] = $product->get_image('thumbnail');
-            $result['weight'] = wc_format_weight( $product->get_weight());
-            $result['attributes'] = wc_get_formatted_variation($product, true);
-            $result['product_url'] = get_edit_post_link($product_parent_id);
+            $result['weight'] = esc_html(wc_format_weight($product->get_weight()));
+            $result['attributes'] = esc_html(wc_get_formatted_variation($product, true));
+            $result['product_url'] = esc_url(get_edit_post_link($product_parent_id, 'raw'));
             $result['product_variations'] = $this->load_product_variations($product);
         }
         return $result;
@@ -65,7 +97,7 @@ class Super_Easy_Stock_Manager_Ajax
      */
     public function updateProduct($action, $sku)
     {
-        $result = array('sku' => $sku);
+        $result = array('sku' => esc_html($sku));
         $product = $this->loadProduct($sku);
         if (is_object($product)) {
             if ($product->get_type() === 'variable') {
@@ -98,6 +130,7 @@ class Super_Easy_Stock_Manager_Ajax
     }
     /**
      * Updates the stock of a product / variation
+     * The input stock_mode "add" adds or removes the quantity, "set" sets the stock to the quantity.
      * On success, it returns;
      * template => "update"
      * manage_stock => true
@@ -113,30 +146,55 @@ class Super_Easy_Stock_Manager_Ajax
      */
     public function updateStock($product)
     {
-        $quantity = isset($_REQUEST['quantity']) ? wp_kses($_REQUEST['quantity'], []) : '';
+        $quantity = $this->get_request_value('quantity');
+        $mode = ($this->get_request_value('stock_mode') === 'add') ? 'add' : 'set';
 
-        if (empty($quantity)) {
+        if ($quantity === '') {
             return $this->errorJson();
         }
         if (!$this->validate_input($quantity, 'float')) {
             return $this->errorJson(__('Input must be a number', 'super-easy-stock-manager'));
         }
-        //Convert to float
-        settype($quantity, 'float');
+        $quantity = $this->to_float($quantity);
+
+        $is_add_mode = $mode === 'add';
+        if ($is_add_mode && $quantity == 0) {
+            return $this->errorJson(__('The quantity to add or remove can\'t be 0', 'super-easy-stock-manager'));
+        }
+        if (!$is_add_mode && $quantity < 0) {
+            return $this->errorJson(__('The stock can\'t be negative', 'super-easy-stock-manager'));
+        }
 
         $result['manage_stock'] = $product->get_manage_stock();
         $result['template'] = 'updateStock';
 
         $manage_stock = $product->get_manage_stock();
+        $old_quant = ($manage_stock === true) ? (float) $product->get_stock_quantity() : 0;
         if ($manage_stock !== true) {
             $product->set_manage_stock(true);
-            $old_quant = 0;
         }
-        $quant_positive = abs($quantity);
 
-        $result['change_txt'] = sprintf(__('The stock has set to %d', 'super-easy-stock-manager'), $quant_positive);
+        if ($is_add_mode) {
+            $new_quant = $old_quant + $quantity;
+            if ($quantity > 0) {
+                /* translators: 1: Amount added to the stock, 2: New stock amount */
+                $change_text = __('The stock has been increased by %1$s to %2$s', 'super-easy-stock-manager');
+            } else {
+                /* translators: 1: Amount removed from the stock, 2: New stock amount */
+                $change_text = __('The stock has been decreased by %1$s to %2$s', 'super-easy-stock-manager');
+            }
+            $result['change_txt'] = sprintf($change_text, wc_stock_amount(abs($quantity)), wc_stock_amount($new_quant));
+            $result['direction'] = ($quantity > 0) ? 'increase' : 'decrease';
+        } else {
+            $new_quant = $quantity;
+            /* translators: %s: New stock amount */
+            $result['change_txt'] = sprintf(__('The stock has been set to %s', 'super-easy-stock-manager'), wc_stock_amount($new_quant));
+        }
+        // Formatted without trailing zeros, e.g. "90" instead of "90.0"
+        $result['from_quant'] = wc_format_decimal($old_quant, false, true);
+        $result['to_quant'] = wc_format_decimal($new_quant, false, true);
 
-        $product->set_stock_quantity($quant_positive);
+        $product->set_stock_quantity($new_quant);
         //Saves the changes to the product / variation
         $result['save_status'] = $product->save();
         return $result;
@@ -163,18 +221,25 @@ class Super_Easy_Stock_Manager_Ajax
     public function updatePrices($product)
     {
         $result = array();
-        $regular_price = isset($_REQUEST['price']) ? wp_kses($_REQUEST['price'], []) : '';
-        $sale_price = isset($_REQUEST['price_sale']) ? wp_kses($_REQUEST['price_sale'], []) : '';
+        $regular_price = $this->get_request_value('price');
+        $sale_price = $this->get_request_value('price_sale');
+
+        // Validate both prices before anything gets changed
+        foreach ([$regular_price, $sale_price] as $price) {
+            $is_invalid = $price !== '' && !$this->validate_input($price, 'float');
+            if ($is_invalid) {
+                return $this->errorJson(__('Input must be a number', 'super-easy-stock-manager'));
+            }
+        }
+
         $result['template'] = 'updatePrice';
         $result['from_regular'] = floatval($product->get_regular_price());
         $result['from_sale'] = floatval($product->get_sale_price());
-        $result['to_regular'] = floatval($regular_price);
-        $result['to_sale'] = floatval($sale_price);
         $result['regular_notice'] = '';
         $result['sale_notice'] = '';
 
         //Check if the sale price is smaller than the regular price
-        if (!$this->salePriceIsSmallerThanRegular()) {
+        if (!$this->salePriceIsSmallerThanRegular($product)) {
             $result['template'] = 'error';
             $result['title'] = __('Warning', 'super-easy-stock-manager');
             $result['error'] = __('Sale price has to be smaller than the regular price!', 'super-easy-stock-manager');
@@ -188,10 +253,10 @@ class Super_Easy_Stock_Manager_Ajax
         $result['to_regular'] = $updateRegular;
         $result['to_sale'] = $updateSale;
 
-        if ($regular_price === '0' and $updateRegular >= 0) {
+        if ($updateRegular === 0.0) {
             $result['regular_notice'] = __('Regular price set to 0', 'super-easy-stock-manager');
         }
-        if ($sale_price == '0' and $updateSale >= 0) {
+        if ($updateSale === 0.0) {
             $result['sale_notice'] = __('Sale price set to 0', 'super-easy-stock-manager');
         }
 
@@ -203,60 +268,63 @@ class Super_Easy_Stock_Manager_Ajax
             return $result;
         }
 
-
         $result['save_status'] = $product->save();
         return $result;
     }
 
     /**
-     * Checks if the price is valid and updated the product if so
+     * Sets the new regular or sale price on the product, if it is different from the current one.
+     * The input must be validated before. The product has to be saved afterwards.
      *
-     * @param object $product
-     * @param string $type
-     * @return bool|string String on error, true on success, null if nothing updated
+     * @param WC_Product $product
+     * @param string $type "regular" or "sale"
+     * @return float|null The new price, null if nothing changed
      */
     public function checkAndUpdatePrice($product, $type)
     {
         $field_name = ($type === 'regular') ? 'price' : 'price_sale';
-        $price = isset($_REQUEST[$field_name]) ? wp_kses($_REQUEST[$field_name], []) : ''; //The regular or the sale price
-        $old_price = ($type === 'regular') ? $product->get_regular_price() : $product->get_sale_price();
-        if ($price == '') {
+        $price = $this->get_request_value($field_name); //The regular or the sale price
+        if ($price === '') {
             return null;
         }
+        $new_price = wc_format_decimal($this->to_float($price));
+        $old_price = ($type === 'regular') ? $product->get_regular_price() : $product->get_sale_price();
 
         //Check if old and new price are the same
-        if ($price === $old_price) {
+        $is_same_price = $old_price !== '' && (float) $old_price === (float) $new_price;
+        if ($is_same_price) {
             return null;
         }
-        if (!$this->validate_input($price, 'float')) {
-            return $this->errorJson(__('Input must be a number', 'super-easy-stock-manager'));
-        }
-        //Convert to float
-        settype($price, 'float');
 
-        //Saves the changes to the product / variation
         if ($type === 'regular') {
-            update_post_meta($product->get_id(), '_regular_price', $price);
+            $product->set_regular_price($new_price);
         } else {
-            update_post_meta($product->get_id(), '_sale_price', $price);
+            $product->set_sale_price($new_price);
         }
-        return $price;
+        return (float) $new_price;
     }
-    /**
-     * Check if the sale price is smaller than the regular price
-     *
-     * @return bool 
-     */
-    public function salePriceIsSmallerThanRegular()
-    {
-        $regular_price = isset($_REQUEST['price']) ? wp_kses($_REQUEST['price'], []) : '';
-        $sale_price = isset($_REQUEST['price_sale']) ? wp_kses($_REQUEST['price_sale'], []) : '';
 
-        settype($regular_price, 'float');
-        settype($sale_price, 'float');
+    /**
+     * Check if the sale price is smaller than the regular price.
+     * Uses the current regular price of the product, if no new one is given.
+     *
+     * @param WC_Product $product
+     * @return bool
+     */
+    public function salePriceIsSmallerThanRegular($product)
+    {
+        $regular_input = $this->get_request_value('price');
+        $sale_input = $this->get_request_value('price_sale');
+        if ($sale_input === '') {
+            return true;
+        }
+
+        $regular_price = ($regular_input !== '') ? $this->to_float($regular_input) : (float) $product->get_regular_price();
+        $sale_price = $this->to_float($sale_input);
 
         //Check if the sale price is smaller than the regular price
-        if (($regular_price > 0 and $sale_price > 0) and ($sale_price > $regular_price)) {
+        $both_set = $regular_price > 0 && $sale_price > 0;
+        if ($both_set && $sale_price > $regular_price) {
             return false;
         }
         return true;
@@ -277,18 +345,19 @@ class Super_Easy_Stock_Manager_Ajax
 
         if (empty($sku)) {
             $result['template'] = 'error';
-            $result['sku'] = $sku;
-            $result['error'] = sprintf(__('No SKU provided', 'super-easy-stock-manager'), $sku);
+            $result['sku'] = '';
+            $result['error'] = __('No SKU provided', 'super-easy-stock-manager');
             return $result;
         }
         $product_id = wc_get_product_id_by_sku($sku);
         if ($product_id === 0) {
             $result['template'] = 'error';
-            $result['sku'] = $sku;
+            $result['sku'] = esc_html($sku);
             if ($this->checkSKU($sku)) {
                 $result['error'] = __('Could not load the Product. Please update the lookup tables. <br/>(Woocommerce -> Status -> Tools -> Rebuild Lookup Tables)', 'super-easy-stock-manager');
             } else {
-                $result['error'] = sprintf(__('Product not found for SKU: %s', 'super-easy-stock-manager'), $sku);
+                /* translators: %s: SKU of the product */
+                $result['error'] = sprintf(__('Product not found for SKU: %s', 'super-easy-stock-manager'), esc_html($sku));
             }
             return $result;
         } else {
@@ -315,8 +384,8 @@ class Super_Easy_Stock_Manager_Ajax
 
                 
                 $children_arr[$child -> get_id()] = array(
-                    "stock" => $child -> get_stock_quantity() . '&nbsp;' . __('pcs','super-easy-stock-manager'),
-                    "attributes" => $attributes
+                    "stock" => esc_html(wc_format_decimal($child->get_stock_quantity(), false, true)) . '&nbsp;' . esc_html__('pcs', 'super-easy-stock-manager'),
+                    "attributes" => esc_html($attributes)
                 );
             }
         }
@@ -331,14 +400,18 @@ class Super_Easy_Stock_Manager_Ajax
      */
     public function checkSKU($sku)
     {
-        global $wpdb;
-        $sku = wp_kses($sku, []);
-        $prep = $wpdb->prepare("SELECT post_id FROM $wpdb->postmeta where meta_key ='_sku' and meta_value like '%d'", $sku);
-        $getCol = $wpdb->get_col($prep);
-        if (isset($getCol[0]) and !empty($getCol[0])) {
-            return $getCol[0];
-        }
-        return false;
+        $ids = get_posts([
+            'post_type' => ['product', 'product_variation'],
+            'post_status' => 'any',
+            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Only runs when the SKU is missing in the lookup table, to show a hint.
+            'meta_key' => '_sku',
+            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- See above.
+            'meta_value' => $sku,
+            'fields' => 'ids',
+            'posts_per_page' => 1,
+            'no_found_rows' => true,
+        ]);
+        return !empty($ids) ? $ids[0] : false;
     }
 
     /**
@@ -385,6 +458,17 @@ class Super_Easy_Stock_Manager_Ajax
     }
 
     /**
+     * Converts a validated number to float. Accepts a comma as decimal separator.
+     *
+     * @param string|int|float $input - The number
+     * @return float
+     */
+    public function to_float($input)
+    {
+        return (float) str_replace(',', '.', (string) $input);
+    }
+
+    /**
      * Validates the input by type.
      *
      * @param string|int|float $input - The input string / number
@@ -395,12 +479,11 @@ class Super_Easy_Stock_Manager_Ajax
     {
         switch ($type) {
             case 'float':
-                $new_input = floatval($input);
-                return ($input == $new_input or $new_input == 0) ? true : false;
+                // Accepts a comma as decimal separator, like the input field does
+                return is_numeric(str_replace(',', '.', (string) $input));
                 break;
             case 'int':
-                $new_input = intval($input);
-                return ($input == $new_input or $new_input == 0) ? true : false;
+                return is_numeric($input) && (string) (int) $input === (string) $input;
                 break;
 
             default:

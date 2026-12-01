@@ -70,22 +70,6 @@ if (!class_exists('DaTemplateHandlerClass')) {
         }
 
         /**
-         * Loads a template file and passes arguments
-         * Echos out the result.
-         *
-         * @param string $template_name - Name of the file without extension
-         * @param string $subfolder - Subfolder if any
-         * @param mixed ...$template_args - Arguments of any type to pass to the template.
-         * @return void
-         * 
-         */
-        public function load_template(string $template_name = '', string $subfolder = '', ...$template_args)
-        {
-            echo $this->load_template_to_var($template_name, $subfolder, ...$template_args);
-            return;
-        }
-
-        /**
          * Loads a template file and returns the output.
          *
          * @param string $template_name - Name of the file without extension
@@ -118,7 +102,8 @@ if (!class_exists('DaTemplateHandlerClass')) {
                 return $output_string;
             }
 
-            return sprintf(__('Template "%s" not found!', 'da-template-handler'), (empty($path) ? $template_name : $path));
+            /* translators: %s: Name or path of the template */
+            return sprintf(esc_html__('Template "%s" not found!', 'super-easy-stock-manager'), esc_html(empty($path) ? $template_name : $path));
         }
     }
 }

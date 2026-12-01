@@ -10,9 +10,6 @@
 
 class Super_Easy_Stock_Manager_Helper
 {
-    protected $version = '1.0';
-    protected $scriptsLoaded = false;
-
     /**
      * Loads the translation of the plugin.
      * Located at: plugins/super-easy-stock-manager/languages/
@@ -22,33 +19,6 @@ class Super_Easy_Stock_Manager_Helper
     public function sesmLoadTextdomain()
     {
         load_textdomain('super-easy-stock-manager', SESM_MAIN_DIR . '/languages/super-easy-stock-manager-' . get_user_locale() . '.mo');
-    }
-
-    /**
-     * Gets a file and transport some data to use.
-     *
-     * @param [type] $file
-     * @param array $data
-     * @return void
-     */
-    public function loadTemplate($file, $data = array())
-    {
-        ob_start();
-        require($file);
-        return ob_get_clean();
-    }
-
-    /**
-     * Gets the Plugin Path. From the current Theme (/THEME/templates/) or from the Plugin
-     * Structure is the same for plugin an theme
-     *
-     * @param  string $name - Name of the template file to load
-     * @param  string $path - Path to the templates files. Default: templates/theme/
-     * @return false on error, path on success
-     */
-    public function getTemplate($name, $path = 'templates/theme/')
-    {
-        return SESM_MAIN_DIR . '/templates/theme/' . $name . '.php';
     }
 
     /**

@@ -1,8 +1,4 @@
-/*
-  Plugin: Super Easy Stock Manager
-  Author: dansart
-
-*/
+/* style/sesm-main.scss */
 body {
   --sesm-button-color: rgb(255, 182, 0);
   --sesm-button-text-color: rgb(0, 0, 0);
@@ -15,7 +11,6 @@ body {
   --sesm-scan-container-height: 80px;
   --sesm-white: white;
 }
-
 @keyframes bounce {
   0% {
     width: 0%;
@@ -92,12 +87,10 @@ body main #sesm_container #mobile-scan-container #scanner-container {
   bottom: var(--sesm-scan-container-height);
   background-color: var(--sesm-button-color);
   border: none !important;
-  /* Style of the camera interface*/
 }
 body main #sesm_container #mobile-scan-container #scanner-container #scanner-container__dashboard_section_csr {
   height: 2.5em;
   color: transparent;
-  /* Workaround to hide the camera count*/
 }
 body main #sesm_container #mobile-scan-container #scanner-container #html5-qrcode-anchor-scan-type-change {
   display: none !important;
@@ -130,12 +123,11 @@ body main #sesm_container #mobile-scan-container #scanner-container #html5-qrcod
   color: var(--sesm-button-text-color-disabled);
   border: solid 1px var(--sesm-button-text-color-disabled);
 }
-
 #sesm_buttons {
   display: grid;
   grid-template-columns: auto auto auto;
   -moz-column-gap: 3em;
-       column-gap: 3em;
+  column-gap: 3em;
   justify-content: center;
   padding-bottom: 0;
 }
@@ -150,7 +142,6 @@ body main #sesm_container #mobile-scan-container #scanner-container #html5-qrcod
   cursor: pointer;
   padding: 0;
 }
-
 #sesm_input .sesm_options {
   width: 80%;
   margin: 0 auto;
@@ -252,7 +243,6 @@ body main #sesm_container #mobile-scan-container #scanner-container #html5-qrcod
   width: 100%;
   text-align: center;
 }
-
 #sesm_history {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
@@ -266,10 +256,10 @@ body main #sesm_container #mobile-scan-container #scanner-container #html5-qrcod
 #sesm_history dt {
   font-weight: bold;
 }
-#sesm_history .content > dl:first-child() {
+#sesm_history .content > dl:first-child {
   margin-bottom: 0;
 }
-#sesm_history .content > dl:last-child() {
+#sesm_history .content > dl:last-child {
   margin-top: 0;
 }
 #sesm_history dd {
@@ -362,7 +352,8 @@ body main #sesm_container #mobile-scan-container #scanner-container #html5-qrcod
   border: 1px solid var(--sesm-button-border);
   height: 5em;
   margin-top: 1.3em;
-  padding: 0 20%;
+  padding: 0 5px;
+  line-height: 1.5rem;
 }
 #sesm_history article.item.update.price .big-text {
   font-size: 1.5em;
@@ -377,15 +368,18 @@ body main #sesm_container #mobile-scan-container #scanner-container #html5-qrcod
 #sesm_history article.item.update.stock .big-text {
   font-size: 1.5em;
 }
-#sesm_history article.item.update.price .big-text .content-long, #sesm_history article.item.update.stock .big-text .content-long {
+#sesm_history article.item.update.price .big-text .content-long,
+#sesm_history article.item.update.stock .big-text .content-long {
   font-size: 0.8em;
 }
-#sesm_history article.item.update.price .big-text .single, #sesm_history article.item.update.stock .big-text .single {
+#sesm_history article.item.update.price .big-text .single,
+#sesm_history article.item.update.stock .big-text .single {
   display: flex;
   flex-direction: column;
   font-size: 1.2em;
 }
-#sesm_history article.item.update.price .big-text .single .strikethrough, #sesm_history article.item.update.stock .big-text .single .strikethrough {
+#sesm_history article.item.update.price .big-text .single .strikethrough,
+#sesm_history article.item.update.stock .big-text .single .strikethrough {
   padding-right: 0;
 }
 #sesm_history article.item.error .text-con {
@@ -420,8 +414,7 @@ body main #sesm_container #mobile-scan-container #scanner-container #html5-qrcod
   border-bottom: 1px solid var(--sesm-button-color);
 }
 #sesm_history article:not(.error) .icon i:hover::before {
-  content: "\f044";
-  font-weight: 700;
+  content: "\f464";
 }
 #sesm_history .icon {
   display: flex;
@@ -443,7 +436,6 @@ body main #sesm_container #mobile-scan-container #scanner-container #html5-qrcod
   font-size: 1em;
   color: var(--sesm-button-text-color);
 }
-
 @media screen and (max-width: 500px) {
   #sesm_history {
     display: grid;
@@ -477,4 +469,44 @@ body main #sesm_container #mobile-scan-container #scanner-container #html5-qrcod
     display: grid;
     grid-template-columns: 1fr 1fr;
   }
-}/*# sourceMappingURL=sesm-main.css.map */
+}
+#sesm_container .dashicons {
+  width: 1em;
+  height: 1em;
+  font-size: 1em;
+  line-height: 1;
+}
+#sesm_container .stock_mode_group {
+  gap: 0;
+}
+#sesm_container .stock_mode_group label {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  padding: 0.5em;
+  border: 2px solid var(--sesm-button-color);
+  cursor: pointer;
+}
+#sesm_container .stock_mode_group label:first-child {
+  border-radius: var(--sesm-border-radius);
+}
+#sesm_container .stock_mode_group label:last-child {
+  border-radius: var(--sesm-border-radius);
+}
+#sesm_container .stock_mode_group label:has(input:checked) {
+  background-color: var(--sesm-button-color);
+}
+#sesm_container .stock_mode_group label:has(input:focus-visible) {
+  outline: 2px solid var(--sesm-button-border);
+  outline-offset: 2px;
+}
+#sesm_container .stock_mode_group input[type=radio] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+/*# sourceMappingURL=sesm-main.css.map */

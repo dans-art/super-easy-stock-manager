@@ -143,8 +143,16 @@ msgid ""
 "are allowed"
 msgstr ""
 
-#: include/classes/sesm-ajax.php:137
-msgid "The stock has set to %d"
+#: include/classes/sesm-ajax.php
+msgid "The stock has been set to %s"
+msgstr ""
+
+#: include/classes/sesm-ajax.php
+msgid "The stock can't be negative"
+msgstr ""
+
+#: include/classes/sesm.php
+msgid "The security check failed. Please reload the page and try again."
 msgstr ""
 
 #: include/classes/sesm-ajax.php:363
@@ -183,4 +191,39 @@ msgstr ""
 msgid ""
 "You can't change the values of that product, because it has variations. "
 "Please change the value of the variation itself."
+msgstr ""
+
+#: templates/frontend.php
+msgid "Stock mode"
+msgstr ""
+
+#: templates/frontend.php
+msgid "Add / remove"
+msgstr ""
+
+#: templates/frontend.php
+msgid "New amount"
+msgstr ""
+
+#: templates/frontend.php
+msgid "Enter the new stock amount"
+msgstr ""
+
+#: include/classes/sesm-ajax.php
+msgid "The quantity to add or remove can't be 0"
+msgstr ""
+
+#: include/classes/sesm-ajax.php
+#, php-format
+msgid "The stock has been increased by %1$s to %2$s"
+msgstr ""
+
+#: include/classes/sesm-ajax.php
+#, php-format
+msgid "The stock has been decreased by %1$s to %2$s"
+msgstr ""
+
+#: plugins/da-template-handler.php
+#, php-format
+msgid "Template \"%s\" not found!"
 msgstr ""
