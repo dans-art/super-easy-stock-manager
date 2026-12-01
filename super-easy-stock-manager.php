@@ -8,8 +8,8 @@
  * Author URI: http://dev.dans-art.ch
  *
  * Requires PHP: 7.4
- * Requires at least: 5.4.0
- * WC requires at least: 4.7.0
+ * Requires at least: 7.0
+ * WC requires at least: 11.3.1
  * WC tested up to: 11.3.1
  * Requires Plugins: woocommerce
  *
